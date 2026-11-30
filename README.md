@@ -1,44 +1,52 @@
 # Typing Speed Test
 
-A web application that helps users practice typing and measure their typing performance.
-
-**Project Status: In Progress** 
-
-Core features are implemented, and I am continuing to improve the functionality, responsiveness, and user experience.
+A web application that helps users improve their typing skills and measure their typing performance through interactive typing tests.
 
 ## Features
 
-* Multiple difficulty levels: Easy, Medium, and Hard
-* Timed and passage-based typing modes
-* Words Per Minute (WPM) calculation
-* Typing accuracy tracking
-* Responsive interface for different screen sizes
+- **Multiple Difficulty Levels:** Choose between Easy, Medium, and Hard.
+- **Timed Typing Mode:** Test your typing speed within a given time limit.
+- **Passage-Based Typing Mode:** Practice typing using predefined passages.
+- **Words Per Minute (WPM):** Calculate typing speed based on performance.
+- **Accuracy Tracking:** Monitor typing accuracy and identify mistakes.
+- **Result Summary:** View typing performance and test results.
+- **Responsive Design:** Accessible across different screen sizes.
 
 ## Tech Stack
 
-* HTML
-* CSS
-* JavaScript
-* JSON
+- HTML
+- CSS
+- JavaScript
+- JSON
 
 ## Getting Started
 
-1. Clone this repository.
+Follow these steps to run the project locally:
+
+1. Clone this repository:
+   ```bash
+   git clone <repository-url>
+   ```
 2. Open the project folder in VS Code.
-3. Run `index.html` using the Live Server extension.
+3. Install the **Live Server** extension if you haven't already.
+4. Right-click on `index.html` and select **Open with Live Server**.
 
-## Current Work
+## Project Structure
 
-* Testing and fixing bugs
-* Improving responsive layouts
-* Refining typing statistics and result handling
-
-## Future Improvements
-
-* Improve the overall user experience
-* Add further refinements to the results screen
-* Continue testing across different screen sizes and browsers
+The project uses HTML, CSS, and JavaScript for its interface and functionality, with JSON for managing typing passages.
 
 ## Project Status
 
-This project is actively being developed. Some improvements and refinements are still pending.
+<escape>**</escape>Completed core functionality and ongoing refinements.
+
+The main features of the typing test are implemented. The project is functional, with a focus on maintaining a simple interface, improving reliability, and ensuring a smooth typing experience.
+
+## Future Improvements
+
+- Further refine typing statistics and result handling.
+- Improve performance and error handling.
+- Conduct additional testing across different browsers and screen sizes.
+
+---
+
+Developed as a project to practice and demonstrate frontend web development skills.
