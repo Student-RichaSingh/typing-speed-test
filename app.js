@@ -25,17 +25,17 @@ let res_characters=document.querySelector(".characters #result-characters");
 let part1=document.querySelector(".stats-container-desktop");
 let part2=document.querySelector(".start");
 let hr=document.querySelector("#hr-line");
+let quitBtn=document.querySelector("#quit");
 
 let correct=0;
 let incorrect=0;
 let currIdx=0;
-    
+
 let currentDifficulty="easy";
 
 let mode ="timed";
-//fetching the passage and returning the response as an object
+// Passages loaded from data.json, keyed by difficulty.
 let passageData;
-let layout="";
 function load_json() {
     return fetch("data.json").then(response => response.json()).then(data => {
 
@@ -43,32 +43,10 @@ function load_json() {
         difficultySet(currentDifficulty);
     })
 }
-//generating random number
+// Each difficulty array in data.json has 10 passages.
 function generateRandom() {
     return Math.floor(Math.random() * 10);
 }
-
-//logic for different layouts
-function updateLayout() {
-    if (window.innerWidth >= 670 && window.innerWidth <= 1024) {
-        //tab
-        //desktop and tab difficulty is set only when fetching is successful
-        layout="tab";
-       
-    }
-    else if (window.innerWidth > 1024) {
-        //desktop
-        //desktop and tab difficulty is set only when fetching is successful
-        layout="desk";
-        
-    }
-    else {
-        layout="mobile";
-       
-    }
-     setLayout();
-}
-
 
 let testactive=false;
 
@@ -79,34 +57,8 @@ if(temp_score!=null){
     bestScore.textContent=`${temp_score}WPM`;
 }
 
-function setLayout(){
-
-    if(layout==="desk"||layout==="tab"){
-
-    load_json().then(desktop_difficulty);
-        desk_mode();
-        
-}
-else {
-        //mobile
-      /*  load_json().then(mobile_difficulty);
-    mobile_mode();*/
-    dropdown_mode.classList.remove("dropdown-show");
-        start.addEventListener("click",()=>{
-             passage.classList.remove("passage");
-        startbtn.classList.add("startRemove");
-        testactive=true;
-            typing();
-             startTimer();
-        })
-         
-    }
-   
-    
-}
 //changing the passage as per the difficulty
 let currPassage;
-let curr;
 function difficultySet(value) {
     passage.innerHTML = "";
     const rn = generateRandom();
@@ -118,27 +70,53 @@ function difficultySet(value) {
         if(i==0){
             span.classList.add("current");
         }
-        
+
     }
-    
-    
+    // A new passage must start at character 0. Otherwise the old caret
+    // index points at the wrong letter and typing looks frozen.
+    resetProgress();
+
+
 }
+
+// Highlight the desktop button that matches the current choice.
+function markSelected(buttons, active) {
+    buttons.forEach((btn) => btn.classList.remove("is-active"));
+    active.classList.add("is-active");
+}
+
+// Keep the arrow icon; only the leading text node is the label.
+function setButtonLabel(button, label) {
+    if (button.firstChild) {
+        button.firstChild.textContent = label;
+    }
+}
+
+function selectDifficulty(value) {
+    currentDifficulty = value;
+    const label = value.charAt(0).toUpperCase() + value.slice(1);
+    setButtonLabel(mob_default_btn, `${label} `);
+    const deskBtn = value === "easy" ? desk_btn1 : value === "medium" ? desk_btn2 : desk_btn3;
+    markSelected([desk_btn1, desk_btn2, desk_btn3], deskBtn);
+    difficultySet(value);
+    dropdown_diff.classList.remove("dropdown-show");
+    // Clicking a control moves focus off the hidden input. Put it back
+    // so the next key still reaches the test.
+    if (testactive) {
+        input.focus();
+    }
+}
+
 //logic for desktop and tablet layout difficulty
 function desktop_difficulty() {
-    desk_btn1.addEventListener("click", function (e) {
-
-        difficultySet("easy");
-        currentDifficulty="easy";
+    desk_btn1.addEventListener("click", function () {
+        selectDifficulty("easy");
     });
-    desk_btn2.addEventListener("click", function (e) {
-
-        difficultySet("medium");
-        currentDifficulty="medium";
+    desk_btn2.addEventListener("click", function () {
+        selectDifficulty("medium");
     });
-    desk_btn3.addEventListener("click", function (e) {
-
-        difficultySet("hard");
-        currentDifficulty="hard";
+    desk_btn3.addEventListener("click", function () {
+        selectDifficulty("hard");
     });
 
 }
@@ -146,27 +124,20 @@ function desktop_difficulty() {
 //logic for mobile layout difficulty
 function mobile_difficulty(){
     mob_default_btn.addEventListener("click", ()=>{
-        //using toggle so that on multiple clicks response is their in alternate version
-       console.log("clicked");
+        // Toggle so a second click closes the menu.
         dropdown_diff.classList.toggle("dropdown-show");
        })
        mob_btn1.addEventListener("click",()=>{
-         difficultySet("easy");
-          currentDifficulty="easy";
-         dropdown_diff.classList.remove("dropdown-show");
+         selectDifficulty("easy");
        });
        mob_btn2.addEventListener("click",()=>{
-         difficultySet("medium");
-         currentDifficulty="medium";
-         dropdown_diff.classList.remove("dropdown-show");
+         selectDifficulty("medium");
        });
        mob_btn3.addEventListener("click",()=>{
-         difficultySet("hard");
-         currentDifficulty="hard";
-         dropdown_diff.classList.remove("dropdown-show");
+         selectDifficulty("hard");
        });
 
-    
+
 }
 
 //countdown timer for timed passage (60s)
@@ -176,12 +147,12 @@ const countTime60=function (){
     timeLeft=60;
     const id=setInterval(()=>{
     if(timeLeft<=0){
-        clearInterval(timer_id); 
+        clearInterval(timer_id);
         timeid.textContent=`0:00`;
         timeid.style.color="hsl(354, 63%, 57%)";
         testactive=false;
         afterTyping();
-        
+
     }else{
         timeLeft--;
         if(timeLeft<10)
@@ -192,7 +163,7 @@ const countTime60=function (){
 },1000);
 return id;
 }
-//countdown timer for timed passage unlimited
+// Count-up timer used by passage mode (no time limit).
 let min=0;
 let sec=0;
 const countTime=function (){
@@ -205,10 +176,10 @@ const countTime=function (){
         sec=0;
         timeid.textContent=`${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
         sec++;
-        
+
            }
     else{
-        
+
         timeid.textContent=`${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
         sec++;
     }
@@ -216,38 +187,57 @@ const countTime=function (){
 return id;
 }
 
-//clear timer in both cases clear timer through id on toggle or click events in updatelayout function
-
-//logic for desktop and tab and moile layout timed mode
 let timer_id;
+
+// Switch timed/passage. During a run, restart the clock and the caret
+// so WPM is calculated against the timer that is actually showing.
+function applyMode(nextMode) {
+    mode = nextMode;
+    const label = nextMode === "timed" ? "Timed(60s)" : "Passage";
+    setButtonLabel(mob_default_btn_mode, label);
+    markSelected(
+        [desk_mode1, desk_mode2],
+        nextMode === "timed" ? desk_mode1 : desk_mode2
+    );
+    dropdown_mode.classList.remove("dropdown-show");
+    if (testactive) {
+        resetProgress();
+        startTimer();
+        input.focus();
+        return;
+    }
+    if (nextMode === "timed") {
+        timeLeft = 60;
+        timeid.textContent = "0:60";
+    } else {
+        min = 0;
+        sec = 0;
+        timeid.textContent = "00:00";
+    }
+    timeid.style.color = "hsl(0, 0%, 100%)";
+}
 
 function desk_mode(){
     desk_mode1.addEventListener("click",()=>{
-
-        mode="timed";
-       
+        applyMode("timed");
     });
     desk_mode2.addEventListener("click",()=>{
-        mode="passage";
-       
+        applyMode("passage");
     });
-    
-    
+
+
 }
-//logic for desk , tab and mobile layout passage mode
 function mobile_mode(){
     mob_default_btn_mode.addEventListener("click",()=>{
         dropdown_mode.classList.toggle("dropdown-show");
     });
     mob_mode1.addEventListener("click",()=>{
-        mode="timed";
-       
+        applyMode("timed");
     });
-    
-    
+
+
     mob_mode2.addEventListener("click",()=>{
-        mode="passage";
-       
+        applyMode("passage");
     });
 }
 
@@ -265,18 +255,42 @@ function startTimer(){
 let live_wpm=document.querySelector("#wpm");
 let live_acc=document.querySelector("#accuracy");
 
+// Clear the caret and the live scores without loading a new passage.
+function resetProgress() {
+    correct = 0;
+    incorrect = 0;
+    currIdx = 0;
+    wpm = 0;
+    accuracy = 100;
+    live_wpm.textContent = "0";
+    live_acc.textContent = "100%";
+    input.value = "";
+    const characters = passage.querySelectorAll("span");
+    characters.forEach((span, i) => {
+        span.classList.remove("correct", "wrong", "current");
+        if (i === 0) span.classList.add("current");
+    });
+}
+
 //function to start typing
-   function startTest() {
-    passage.classList.remove("passage");
+function startTest() {
+    // is-blurred is separate from .passage so the font size stays after start.
+    passage.classList.remove("is-blurred");
     startbtn.classList.add("startRemove");
     testactive = true;
+    quitBtn.hidden = false;
     input.focus();
     startTimer();
 }
 
+// Leave a run early. Does not save a score; returns to the start screen.
+function quitTest() {
+    Retry();
+}
+
 //logic for typing
 function typing(event){
-    
+
      if (!testactive) return;
     let characters = passage.querySelectorAll("span");
     if (event.key === "Backspace") {
@@ -314,7 +328,7 @@ function typing(event){
     wpm_handler();
     live_wpm.textContent = Math.round(wpm);
     accuracy_handler();
-    live_acc.textContent = accuracy;
+    live_acc.textContent = `${accuracy}%`;
     // end test when last character is typed
     if (currIdx === currPassage.length) {
         clearInterval(timer_id);
@@ -333,7 +347,7 @@ function accuracy_handler(){
     }else{
         accuracy=Math.round((correct/(correct+incorrect))*100);
     }
-    
+
 }
 
 function wpm_handler(){
@@ -345,9 +359,9 @@ function wpm_handler(){
             let minelasped=( 60-parseInt(timeid.textContent.slice(2)))/60;
 
             wpm=Math.round((correct/5)/minelasped);
-          
+
         }
-        
+
     }
     else if(mode==="passage"){
         let min=0;
@@ -360,13 +374,14 @@ function wpm_handler(){
 }
 //logic after typing is done
 function afterTyping(){
+    quitBtn.hidden = true;
 
     //handling accuracy
     accuracy_handler();
 
      //handling wpm
     wpm_handler();
-    
+
     if(localStorage.getItem("wpm")==null){
         localStorage.setItem("wpm",wpm);
         bestScore.textContent=`${wpm}WPM`;
@@ -377,22 +392,23 @@ function afterTyping(){
          if(temp_wpm<wpm){
         localStorage.setItem("wpm",wpm);
         bestScore.textContent=`${wpm}WPM`;
-       
+
         HighScoreSmash();
     }else{
         result();
     }
     }
-    
+
 }
 function Retry(){
  clearInterval(timer_id);
     bottomImg.innerHTML = "";
-    passage.classList.add("passage");
+    passage.classList.add("is-blurred");
     correct = 0;
     incorrect = 0;
     currIdx = 0;
     testactive = false;
+    quitBtn.hidden = true;
     difficultySet(currentDifficulty);
     part1.classList.remove("forall");
     part2.classList.remove("forall");
@@ -411,15 +427,36 @@ function Retry(){
     }
     timeid.style.color = "hsl(0, 0%, 100%)";
 }
- 
-    
+
+// Keys are listened for on document, not the hidden input. A click on
+// Easy / Medium / Hard / mode would otherwise move focus and stop typing.
+function onKeyDown(event) {
+    if (!testactive) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Escape") {
+        event.preventDefault();
+        quitTest();
+        return;
+    }
+    // Let real controls keep Space / Enter. Letters still type once focus
+    // is back on the input, which selectDifficulty and applyMode restore.
+    if (event.target.closest("button, a, textarea, select")) return;
+    if (event.key === "Backspace" || event.key.length === 1) {
+        event.preventDefault();
+    }
+    typing(event);
+}
+
 function init() {
-    // load data once
+    // Load data and bind each control once. Binding again on resize used to
+    // stack click handlers and rebuild the passage in the middle of a test.
     load_json().then(() => {
         desktop_difficulty();
         mobile_difficulty();
         desk_mode();
         mobile_mode();
+        markSelected([desk_btn1, desk_btn2, desk_btn3], desk_btn1);
+        markSelected([desk_mode1, desk_mode2], desk_mode1);
     });
 
     // personal best on refresh
@@ -428,18 +465,15 @@ function init() {
         bestScore.textContent = `${temp_score}WPM`;
     }
 
-    // START — once
     start.addEventListener("click", startTest);
-
-    // KEYDOWN — once
-    input.addEventListener("keydown", typing);
-
-    // GO AGAIN — once
+    // Clicking the blurred text is the second way to start, matching the hint.
+    passage.addEventListener("click", () => {
+        if (!testactive) startTest();
+        else input.focus();
+    });
+    document.addEventListener("keydown", onKeyDown);
+    quitBtn.addEventListener("click", quitTest);
     retry.addEventListener("click", Retry);
-
-    // layout only 
-    updateLayout();
-    window.addEventListener("resize", updateLayout);
 }
 
 let res_img=document.querySelector("#result-img");

@@ -7,20 +7,11 @@
   <!-- displays site properly based on user's device -->
 
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 
   <title>Frontend Mentor | Typing Speed Test</title>
-
- 
-  <style>
-    .attribution {
-      font-size: 0.6875rem;
-      text-align: center;
-    }
-
-    .attribution a {
-      color: hsl(228, 45%, 44%);
-    }
-  </style>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -62,7 +53,7 @@
 
     <div class="Controls">
      <div class="Difficulty-mobile">
-      <button class="dropdown-btn-difficulty">Hard <img src="./assets/images/icon-down-arrow.svg" ></button>
+      <button class="dropdown-btn-difficulty" type="button">Easy <img src="./assets/images/icon-down-arrow.svg" alt=""></button>
       <div class="dropdown-options">
         <label><input type="radio" name="options_difficulty" id="easy">Easy</label>
         <label ><input type="radio" name="options_difficulty" id="medium">Medium</label>
@@ -72,39 +63,40 @@
      </div>
      <div class="Difficulty-desktop">
       <p>Difficulty:</p>
-      <button id="easy-btn">Easy</button>
-      <button id="med-btn">Medium</button>
-       <button id="hard-btn">Hard</button>
+      <button id="easy-btn" type="button">Easy</button>
+      <button id="med-btn" type="button">Medium</button>
+      <button id="hard-btn" type="button">Hard</button>
      </div>
     
 
     <div class="mode-desktop">
       <p>Mode:</p>
-      <button id="timed-btn">Timed (60s)</button>
-      <button id="passage-btn">Passage</button>
+      <button id="timed-btn" type="button">Timed (60s)</button>
+      <button id="passage-btn" type="button">Passage</button>
     </div>
     <div class="mode-mobile">
-      <button class="dropdown-btn-mode">Timed(60s)<img src="./assets/images/icon-down-arrow.svg" ></button>
+      <button class="dropdown-btn-mode" type="button">Timed(60s)<img src="./assets/images/icon-down-arrow.svg" alt=""></button>
       <div class="dropdown-options">
         <label><input type="radio" name="options_difficulty_mode" id="timed">Timed(60s)</label>
         <label ><input type="radio" name="options_difficulty_mode" id="passage">Passage</label>
       </div>
-    </div>
+      </div>
+      <!-- Shown only while a test is running. Escape calls the same quit path. -->
+      <button id="quit" type="button" hidden>Quit</button>
     </div>
      
     </div>
-    <hr style="color:  hsl(240, 3%, 46%);" id="hr-line">
+    <hr id="hr-line">
+    <!-- Passage and start button are centered in the space under the line. -->
     <div class="start">
-     
-      <!-- Passage -->
-       <div class="passage">
+       <div class="passage is-blurred">
        
        </div>
-       <input id="typingInput">
+       <input id="typingInput" aria-label="Typing input" autocomplete="off">
 
       <div class="startbtn">
-        <button>Start Typing Test</button>
-        <p> <b>Or click the text and start typing</b></p>
+        <button type="button">Start Typing Test</button>
+        <p><b>Or click the text and start typing</b></p>
       </div>
      
 
@@ -145,9 +137,8 @@
 
   </main>
 
-  <footer class="attribution">
-    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>.
-    Coded by <a href="#">Richa Singh</a>.
+  <footer class="site-footer">
+    <p><span>Daily Typing Challenge</span> — Encourage users to practice every day.</p>
   </footer>
   <script src="app.js"></script>
 </body>
